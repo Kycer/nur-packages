@@ -19,6 +19,8 @@
   # flakeModules = { }; # flake-parts modules
   overlays = import ./overlays; # nixpkgs overlays
 } // pkgs.lib.filterAttrs (_: package: pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform package) {
+  lamco-rdp-server = pkgs.callPackage ./pkgs/lamco-rdp-server { };
   mark-shot = pkgs.callPackage ./pkgs/mark-shot { };
   sqlmux = pkgs.callPackage ./pkgs/sqlmux { };
+  winc = pkgs.callPackage ./pkgs/winc { };
 }

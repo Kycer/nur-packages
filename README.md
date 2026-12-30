@@ -2,6 +2,71 @@
 
 **A template for [NUR](https://github.com/nix-community/NUR) repositories**
 
+## lamco-rdp-server
+
+[Lamco RDP Server](https://github.com/lamco-admin/lamco-rdp-server) shares a
+Wayland desktop over RDP. This package installs only the server from the
+upstream Debian packages for `x86_64-linux` and `aarch64-linux`. Nixpkgs treats
+its BUSL-1.1 license as unfree.
+
+```sh
+NIXPKGS_ALLOW_UNFREE=1 nix build --impure .#lamco-rdp-server
+./result/bin/lamco-rdp-server --version
+```
+
+With this repository in your flake inputs as `nur-packages`, add the module
+and per-host settings to your NixOS configuration. The module registers PAM
+for password login and runs `lamco-rdp-server.service` as a systemd user
+service in the Wayland session.
+
+```nix
+nixosConfigurations.workstation = nixpkgs.lib.nixosSystem {
+  modules = [
+    ./configuration.nix
+    nur-packages.nixosModules.lamco-rdp-server
+    {
+      nixpkgs.config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "lamco-rdp-server";
+      services.lamco-rdp-server = {
+        enable = true;
+        autoStart = true;
+        listenAddress = "127.0.0.1";
+        port = 3395;
+        openFirewall = false;
+        settings = {
+          server.view_only = true;
+          audio.enabled = false;
+          clipboard.enabled = false;
+        };
+      };
+    }
+  ];
+};
+```
+
+This example listens on localhost only. The default is `[::]:3389`.
+For LAN access, set `listenAddress` to the host's LAN IP. Setting
+`openFirewall = true` opens the selected port for TCP and UDP.
+
+The module writes `/etc/lamco-rdp-server/config.toml`. Use `settings` for
+additional TOML sections and keys from `lamco-rdp-server --generate-config`.
+Use `listenAddress` and `port` for `server.listen_addr`. Keep secrets out of
+`settings` because the generated file is readable in the Nix store.
+
+The service explicitly loads the system configuration, even when a user
+configuration exists. By default it starts with each Wayland session that
+activates `graphical-session.target`. Set `autoStart = false` to skip login
+startup. Manual starts and D-Bus activation remain available.
+
+After rebuilding, manage the service from your Wayland session. Restart it
+to apply configuration changes to a running session.
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart lamco-rdp-server.service
+systemctl --user status lamco-rdp-server.service
+journalctl --user -u lamco-rdp-server.service -b
+```
+
 ## mark-shot
 
 Mark Shot is a screenshot, annotation, and recording tool for `x86_64-linux`
@@ -26,6 +91,19 @@ nix run .#sqlmux
 ```
 
 With an existing nixpkgs channel, use `nix-build -A sqlmux`.
+
+## winc
+
+[Winc](https://github.com/DEEIX-AI/Winc) is a desktop code editor with Git
+integration and a built-in terminal. This package extracts the upstream Debian
+packages for `x86_64-linux` and `aarch64-linux` and patches the binaries for Nix.
+
+```sh
+nix build .#winc
+nix run .#winc
+```
+
+With an existing nixpkgs channel, use `nix-build -A winc`.
 
 ## Setup
 

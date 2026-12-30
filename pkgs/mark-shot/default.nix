@@ -20,18 +20,18 @@ let
   assets = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = "sha256-GJhBDdmwAVjdyl6HEdgFnbsi13OvMiIZK1YDMt5k6s8=";
+      hash = "sha256-0aR+oHqhFSx/DBukdMbqzfjAtvVLj76EJHwEtwnP0eQ=";
     };
     aarch64-linux = {
       arch = "aarch64";
-      hash = "sha256-QTg/zRfF3Zfvn5Wi7p7c5XLIAgPNQg5/qn0ckhYI0C4=";
+      hash = "sha256-4xt64XPlJPPOWd4wmzduC3dlP6vgcnxIe9xH7aYoJWY=";
     };
   };
   asset = assets.${stdenv.hostPlatform.system};
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "mark-shot";
-  version = "0.2.5";
+  version = "0.2.11";
 
   src = fetchurl {
     url = "https://github.com/jswysnemc/mark-shot/releases/download/v${finalAttrs.version}/mark-shot-native-${finalAttrs.version}-linux-${asset.arch}.tar.gz";
